@@ -6,5 +6,7 @@
   "workers_dev": true,
   "send_metrics": false,
   "assets": { "directory": "./public" },
+  // Test addresses for branches need this block, even when it has nothing in it.
+  "previews": {},
   "observability": { "enabled": true }
 }
