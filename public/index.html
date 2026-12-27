@@ -1,3 +1,43 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Island Retreat</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#2a1c14;color:#f6ead8;font:400 1.1rem/1.6 Georgia,serif;text-align:center}h1{font-weight:400;font-size:2.4rem;margin:0 0 .4rem}p{margin:0;opacity:.8}</style>
-<main><h1>Island Retreat</h1><p>The room is being prepared.</p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Island Retreat</title>
+<meta name="description" content="Gentle yoga in a quiet Japanese inn, on your TV or your phone.">
+<meta name="theme-color" content="#1c130d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Island Retreat">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/shippori-mincho-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+</head>
+<body data-page="load">
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+
+<main id="home" hidden>
+  <header><h1>Island Retreat</h1><p id="lead">Choose a pose, or take all four.</p></header>
+  <div id="poses" role="group" aria-label="Poses"></div>
+  <button id="all" class="go"><span>All four poses</span><small id="allmin"></small></button>
+  <div id="choices">
+    <fieldset id="who"><legend>Trainer</legend></fieldset>
+    <fieldset id="season"><legend>Garden</legend></fieldset>
+    <button id="soundbtn" class="quiet" aria-haspopup="dialog">Sound</button>
+    <button id="full" class="quiet">Full screen</button>
+  </div>
+</main>
+
+<section id="play" hidden>
+  <div id="top"><span id="title"></span><span id="bar" aria-hidden="true"><i></i></span><button id="hold" class="quiet">Pause</button></div>
+  <div id="ring" aria-hidden="true"><svg viewBox="0 0 200 200"><circle class="edge" cx="100" cy="100" r="92"/><circle class="fill" cx="100" cy="100" r="92"/></svg><b></b></div>
+  <p id="words" aria-live="polite"></p>
+</section>
+
+<dialog id="rest"><h2>Paused</h2><p id="resttext">Take your time.</p><button class="go" data-do="on">Carry on</button><button data-do="again">Start this pose again</button><button data-do="next">Next pose</button><button data-do="home">Finish</button></dialog>
+<dialog id="done"><h2 id="donehead">Well done</h2><p id="donetext"></p><button class="go" data-do="home">Back to the poses</button><button data-do="again">Do it again</button></dialog>
+<dialog id="sound"><h2>Sound</h2><label>Voice<input type="range" id="v-voice" min="0" max="1" step=".05"></label><label>Music<input type="range" id="v-music" min="0" max="1" step=".05"></label><label>Garden<input type="range" id="v-garden" min="0" max="1" step=".05"></label><button class="go" data-do="close">Done</button></dialog>
+<dialog id="before"><h2>Before you start</h2><p>Clear some space, and go barefoot if you can. Move slowly, and stop if anything hurts. If you are pregnant, injured or have a health condition, check with your doctor first.</p><button class="go" data-do="begin">I'm ready</button><button data-do="close">Not now</button></dialog>
+<p id="loading"><span>Island Retreat</span></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

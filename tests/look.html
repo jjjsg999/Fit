@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#9aa39a}</style><script type="importmap">{"imports":{"three":"/vendor/three.min.js"}}</script><script type="module">
+import * as T from 'three'; import {loadBody} from '/js/body.js'; import {figure,pose,STAND} from '/js/figure.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); document.body.append(r.domElement); r.toneMapping=T.AgXToneMapping; r.toneMappingExposure=1.5; r.shadowMap.enabled=true; const sc=new T.Scene(); sc.background=new T.Color(0x8e9a8c); const cam=new T.PerspectiveCamera(30,innerWidth/innerHeight,.1,50);
+sc.add(new T.HemisphereLight(0xf0f6ff,0xa06a40,1.6)); const k=new T.DirectionalLight(0xfff2dc,2.4); k.position.set(2,4,4); k.castShadow=true; k.shadow.mapSize.set(2048,2048); k.shadow.normalBias=.02; Object.assign(k.shadow.camera,{left:-1.5,right:1.5,top:2.4,bottom:-1.5}); sc.add(k); const rim=new T.DirectionalLight(0xe8ffe0,1.8); rim.position.set(-2,3,-4); sc.add(rim); const fl=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshStandardMaterial({color:0x6b4a36,roughness:.8})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
+const B={}; for(const n of ['woman','man']){ const b=await loadBody(n); b.fig=figure(b); sc.add(b.group); B[n]=b; }
+window.shot=(list,c)=>{ // list: [{who,x,pose,life,turn}]
+  for(const n in B) B[n].group.visible=false; for(const q of list){ const b=B[q.who]; b.group.visible=true; b.group.position.x=q.x||0; b.group.rotation.y=(q.turn||0)*Math.PI/180; b.fig.set(pose(q.pose||{}),q.life||{}); }
+  cam.fov=c.fov||30; cam.position.set(...c.from); cam.lookAt(...c.at); cam.updateProjectionMatrix(); r.render(sc,cam); return true; }; window.ready=true; window.B=B;
+</script>
