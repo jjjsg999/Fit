@@ -7,6 +7,9 @@ import { P } from './poses.js';
 const $ = i => document.getElementById(i), get = (k, d) => { try { return localStorage.getItem('ir.' + k) || d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem('ir.' + k, v); } catch { /* private window */ } };
 const TRAINERS = [['woman', 'Hana'], ['man', 'Ren']], GARDENS = [['summer', 'Summer']], page = p => document.body.dataset.page = p, tall = () => innerWidth < innerHeight;
 let who = get('who', 'woman'), season = get('season', 'summer'), plan = [], picked = null, paused = false, last = 0, clock = 0, wake = null, quietAt = 0; if (!TRAINERS.some(t => t[0] === who)) who = 'woman'; if (!GARDENS.some(g => g[0] === season)) season = 'summer';
+// A browser that cannot draw 3D, or a connection that drops, gets a plain sentence instead of an endless wait.
+const sorry = t => { $('loading').firstElementChild.textContent = t; $('loading').classList.add('sorry'); page('load'); }; let ready = false; for (const n of ['error', 'unhandledrejection']) addEventListener(n, () => { if (!ready && !$('loading').classList.contains('sorry')) sorry('The room could not be loaded. Check your connection, then open this page again.'); });
+{ const c = document.createElement('canvas'); if (!c.getContext('webgl2')) { sorry('This browser cannot draw the room. Please open this page in Chrome, Edge or Safari.'); throw new Error('no 3D'); } }
 const room = await makeRoom($('view')), body = player();
 /* ---- how long things take ---- */
 const GAP = .35, len = (s, w) => { const v = s.say ? sound.length(w, s.say) + GAP + (s.pause || 0) : 0; return Math.max(s.t || 0, s.d || 0, v); }, stepsOf = ids => ids.flatMap((id, n) => SESSIONS[id].steps.map(s => ({ ...s, id, n }))).concat(ids.length > 1 ? CLOSE.map(s => ({ ...s, id: ids.at(-1), n: ids.length - 1 })) : []), minutes = ids => Math.max(1, Math.round(stepsOf(ids).reduce((a, s) => a + len(s, who), 0) / 60));
@@ -55,5 +58,5 @@ function tick(dt) {
   if (!paused) { clock += dt; if (room.who) body.tick(dt, room.who.fig, [0, 0]); } const r = body.ring; ring.classList.toggle('off', !r); if (r) { fill.style.transform = `scale(${(.42 + .58 * r.full).toFixed(4)})`; const w = r.way === 'in' ? 'in' : 'out'; if (word.textContent !== w) word.textContent = w; }
   document.body.classList.toggle('idle', document.body.dataset.page === 'play' && clock > quietAt && !tall()); room.draw(dt, clock);
 }
-await Promise.all([room.season(season), room.trainer(who)]); menu(); place(); room.snap(); home(); room.snap(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame); room.trainer(who === 'woman' ? 'man' : 'woman').then(() => room.trainer(who));
+await Promise.all([room.season(season), room.trainer(who)]); ready = true; menu(); place(); room.snap(); home(); room.snap(); if (!/[?&]still/.test(location.search)) requestAnimationFrame(frame); room.trainer(who === 'woman' ? 'man' : 'woman').then(() => room.trainer(who));
 globalThis.RETREAT = { room, body, tick, go, begin, get plan() { return plan; }, pick: ids => { picked = ids; }, P };
